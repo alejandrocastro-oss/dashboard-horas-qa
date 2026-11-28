@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Visual de Cumplimiento (Nov 16 – Nov 30) - Remotics</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg-app: #f3f6fb;
+      --card-radius: 16px;
+    }
+    body {
+      background-color: var(--bg-app);
+      color: #1e293b;
+    }
+    .hero-header {
+      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 20px;
+      padding: 1.5rem 1.75rem;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+    .visual-card {
+      border: none;
+      border-radius: var(--card-radius);
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+      background: #ffffff;
+    }
+    .kpi-accent-blue { border-left: 5px solid #2563eb !important; }
+    .kpi-accent-emerald { border-left: 5px solid #10b981 !important; }
+    .kpi-accent-amber { border-left: 5px solid #f59e0b !important; }
+    .kpi-accent-slate { border-left: 5px solid #6366f1 !important; }
+
+    .tag-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      margin-right: 0.25rem;
+      margin-bottom: 0.2rem;
+    }
+    .tag-vacaciones { background: #e0f2fe; color: #0369a1; }
+    .tag-off { background: #f1f5f9; color: #475569; }
+    .tag-ml { background: #fef3c7; color: #92400e; }
+    .tag-festivo { background: #dcfce7; color: #166534; }
+    .tag-psg { background: #ede9fe; color: #5b21b6; }
+    .tag-thanks { background: #fce7f3; color: #9d174d; }
+    .tag-default { background: #e2e8f0; color: #334155; }
+
+    .day-strip {
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: #64748b;
+    }
+    .chart-box {
+      position: relative;
+      height: 260px;
+      width: 100%;
+    }
+    .reviewer-trigger {
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .reviewer-trigger:hover {
+      color: #1d4ed8 !important;
+      text-decoration: underline;
+    }
+
+    /* Estilo limpio integrado al dashboard para Corte 25 de nov. */
+    .cutoff-clean-table thead th {
+      background-color: #f8fafc !important;
+      color: #475569 !important;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      border-bottom: 1px solid #e2e8f0 !important;
+      padding: 0.75rem 0.9rem;
+    }
+    .cutoff-clean-table tbody td {
+      padding: 0.65rem 0.9rem;
+      border-color: #f1f5f9;
+    }
+    .cutoff-clean-table tbody td.col-oct-soft {
+      background-color: #fefce8;
+      color: #854d0e;
+      font-weight: 600;
+    }
+    .cutoff-clean-table tfoot td {
+      background-color: #f8fafc !important;
+      color: #0f172a;
+      border-top: 2px solid #e2e8f0 !important;
+      padding: 0.75rem 0.9rem;
+    }
+    .mini-metric {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 0.9rem 1.1rem;
+      height: 100%;
+    }
+  </style>
+</head>
+<body>
+  <div class="container-fluid py-4 px-4">
+    <div class="hero-header mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <span class="badge bg-white text-primary fw-semibold mb-2 px-3 py-1 rounded-pill">
+            Remotics • Nov 16 – Nov 30
+          </span>
+          <h2 class="fw-bold mb-1">Monitoreo De Horas y Cumplimiento QA</h2>
+          <p id="subtitleText" class="mb-0 text-white-50">
+            Corte: Nov 16 – Nov 30 • Sumando Vacaciones al Worked (8h/día) • Meta: 104.00 hrs
+          </p>
+        </div>
+        <div class="d-flex flex-wrap align-items-center gap-2" style="min-width: 280px;">
+          <input
+            id="searchInput"
+            type="text"
+            class="form-control form-control-lg border-0 shadow-sm"
+            placeholder="🔍 Buscar colaborador o etiqueta..."
+          />
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4" id="kpiRow"></div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-lg-8">
+        <div class="card visual-card h-100">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-center">
+            <div>
+              <h5 class="fw-bold mb-0">Horas Worked Ajustadas vs. Meta (104h)</h5>
+              <small class="text-muted">Comparativa visual por colaborador (base + vacaciones)</small>
+            </div>
+            <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">Barras de avance</span>
+          </div>
+          <div class="card-body px-4 pb-4">
+            <div class="chart-box">
+              <canvas id="hoursChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-4">
+        <div class="card visual-card h-100">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+            <h5 class="fw-bold mb-0">% de Cumplimiento por Persona</h5>
+            <small class="text-muted">Porcentaje alcanzado sobre 104.00 hrs</small>
+          </div>
+          <div class="card-body px-4 pb-4">
+            <div class="chart-box">
+              <canvas id="complianceChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card visual-card mb-4">
+      <div class="card-header bg-transparent border-0 pt-4 px-4 pb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h5 class="fw-bold mb-0">Detalle de Cumplimiento (Nov 16 – Nov 30)</h5>
+          <small class="text-muted">Haz clic en el nombre de un colaborador para enviar un DM de apelación al supervisor</small>
+        </div>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-4">Colaborador</th>
+                <th class="text-center">Días con horas</th>
+                <th class="text-end">Expected</th>
+                <th class="text-end">Worked Ajustado</th>
+                <th class="text-end">Balance</th>
+                <th class="pe-4" style="width: 28%;">Cumplimiento</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card visual-card">
+      <div class="card-header bg-transparent border-0 pt-4 px-4 pb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>
+          <h5 class="fw-bold mb-0">Corte 25 de nov. (Corte Vencido)</h5>
+          <small class="text-muted">Días, turno, horas esperadas, trabajadas, diferencia y arrastre del 26 de oct</small>
+        </div>
+        <span class="badge bg-indigo-subtle text-primary border border-primary-subtle rounded-pill px-3 py-2">
+          Corte 25 de nov.
+        </span>
+      </div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0 cutoff-clean-table">
+            <thead>
+              <tr>
+                <th class="ps-4">Colaborador</th>
+                <th class="text-center">Days</th>
+                <th class="text-center">Shift</th>
+                <th class="text-end">Expected</th>
+                <th class="text-end">Worked</th>
+                <th class="text-end">Dif</th>
+                <th class="pe-4 text-end">26 de oct</th>
+              </tr>
+            </thead>
+            <tbody id="cutoffTableBody"></tbody>
+            <tfoot class="fw-bold" id="cutoffTableFoot"></tfoot>
+          </table>
+        </div>
+      </div>
+      <div class="card-footer bg-white border-0 px-4 pt-3 pb-4">
+        <div class="row g-3" id="cutoffSummaryRow"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Apelación hacia DM del Supervisor -->
+  <div class="modal fade" id="appealModal" tabindex="-1" aria-labelledby="appealModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <div class="modal-header border-0 pb-0">
+          <div>
+            <h5 class="modal-title fw-bold" id="appealModalLabel">Apelar registro de horas</h5>
+            <small class="text-muted">El bot enviará un mensaje directo (DM) a tu supervisor en Slack</small>
+          </div>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <form id="appealForm">
+          <div class="modal-body">
+            <div class="p-3 rounded-3 bg-light border mb-3">
+              <div class="fw-bold text-dark" id="appealReviewerName">—</div>
+              <div class="small text-muted mt-1" id="appealReviewerStats">—</div>
+            </div>
+
+            <div class="mb-3">
+              <label for="appealTarget" class="form-label fw-semibold small">Día o corte con la falla</label>
+              <select id="appealTarget" class="form-select" required></select>
+            </div>
+
+            <div class="mb-3">
+              <label for="appealHoursReported" class="form-label fw-semibold small">Horas que consideras correctas (opcional)</label>
+              <input id="appealHoursReported" type="number" step="0.01" min="0" class="form-control" placeholder="Ej. 8.50" />
+            </div>
+
+            <div class="mb-2">
+              <label for="appealReason" class="form-label fw-semibold small">Motivo o detalle de la apelación</label>
+              <textarea id="appealReason" rows="3" class="form-control" placeholder="Explica qué día, etiqueta o cálculo notas incorrecto..." required></textarea>
+            </div>
+
+            <div id="appealFeedback" class="small mt-2"></div>
+          </div>
+          <div class="modal-footer border-0 pt-0">
+            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" id="appealSubmitBtn" class="btn btn-primary px-4 fw-semibold">
+              Enviar DM al supervisor
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const VACATION_HOURS_PER_DAY = 8;
+
+    // Pega aquí la URL de tu webhook / automatización que dispara el DM del bot en Slack
+    const APPEAL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby6C3BeQBaXCyy8MiSxf5OuT-JoxRSD5SpF2hUpRzrDT5OhIKs5I83FKxf-PFau_SssBQ/exec";
+
+    const q2Days = [
+      "nov 16", "nov 17", "nov 18", "nov 19", "nov 20",
+      "nov 21", "nov 22", "nov 23", "nov 24", "nov 25",
+      "nov 26", "nov 27", "nov 28", "nov 29", "nov 30"
+    ];
+
+    const teamData = [
+      {
+        name: "Christopher Vazquez",
+        days: ["Vacaciones", 8.15, 13.00, 6.47, 8.50, "Off", 8.30, 8.80, 9.02, 7.70, "Thanks", "", "Off", "", ""],
+        worked: 69.94,
+        expected: 104.00
+      },
+      {
+        name: "Alisson Apaiz",
+        days: [8.42, "ML", 14.07, 8.10, 7.45, "Off", "Vacaciones", 8.03, 14.80, 8.05, "Thanks", "", "Off", "", ""],
+        worked: 68.92,
+        expected: 104.00
+      },
+      {
+        name: "Alejandro Castro",
+        days: ["Festivo", 8.03, 8.03, 7.98, "Vacaciones", "Vacaciones", "Off", 7.68, 10.02, "PSG", "Thanks", "", "", "Off", ""],
+        worked: 41.74,
+        expected: 104.00
+      },
+      {
+        name: "Ramon Garcia",
+        days: [7.03, 8.02, 8.07, 7.95, 7.97, 9.22, "Off", 6.97, 11.15, 12.03, 2.10, "", "Off", "", ""],
+        worked: 80.51,
+        expected: 104.00
+      },
+      {
+        name: "Xavier Gonzalez",
+        days: [8.26, "ML", 1.65, 6.20, "Vacaciones", "Vacaciones", "Off", 1.80, 8.23, 8.70, 5.97, "", "", "Off", ""],
+        worked: 40.81,
+        expected: 104.00
+      },
+      {
+        name: "Jorge Garcia",
+        days: [6.82, 8.27, 8.97, 10.04, "Vacaciones", "Off", 7.60, 9.62, 2.02, "ML", "Thanks", "ML", "Off", "", ""],
+        worked: 53.34,
+        expected: 104.00
+      },
+      {
+        name: "Miguel Vazquez",
+        days: [8.05, 8.15, 9.12, 8.23, 10.02, "Off", 6.90, 9.50, 8.85, 7.72, 3.53, "", "Off", "", ""],
+        worked: 80.07,
+        expected: 104.00
+      },
+      {
+        name: "Uriel Alvarez",
+        days: [6.87, 7.95, 8.03, 8.05, 7.95, 1.15, "Off", "Vacaciones", "Vacaciones", "Vacaciones", "Vacaciones", "Vacaciones", "Vacaciones", "Off", ""],
+        worked: 40.00,
+        expected: 104.00
+      }
+    ];
+
+    const cutoffNov25Data = [
+      { name: "Christopher Vazquez", days: 8, shift: 8, expected: 64, worked: 69.94, dif: 5.94, oct26: -2.06 },
+      { name: "Alisson Apaiz", days: 8, shift: 8, expected: 64, worked: 68.92, dif: 4.92, oct26: -3.08 },
+      { name: "Alejandro Castro", days: 7, shift: 8, expected: 56, worked: 41.74, dif: -14.26, oct26: -22.26 },
+      { name: "Ramon Garcia", days: 9, shift: 8, expected: 72, worked: 80.51, dif: 8.51, oct26: 0.51 },
+      { name: "Xavier Gonzalez", days: 6, shift: 8, expected: 48, worked: 40.81, dif: -7.19, oct26: -15.19 },
+      { name: "Jorge Garcia", days: 8, shift: 8, expected: 64, worked: 53.34, dif: -10.66, oct26: -18.66 },
+      { name: "Miguel Vazquez", days: 9, shift: 8, expected: 72, worked: 80.07, dif: 8.07, oct26: 0.07 },
+      { name: "Uriel Alvarez", days: 5, shift: 8, expected: 40, worked: 40.00, dif: 0.00, oct26: null }
+    ];
+
+    const searchInput = document.getElementById("searchInput");
+    const subtitleText = document.getElementById("subtitleText");
+    const kpiRow = document.getElementById("kpiRow");
+    const tableBody = document.getElementById("tableBody");
+    const cutoffTableBody = document.getElementById("cutoffTableBody");
+    const cutoffTableFoot = document.getElementById("cutoffTableFoot");
+    const cutoffSummaryRow = document.getElementById("cutoffSummaryRow");
+
+    const appealModalEl = document.getElementById("appealModal");
+    const appealModal = new bootstrap.Modal(appealModalEl);
+    const appealForm = document.getElementById("appealForm");
+    const appealReviewerName = document.getElementById("appealReviewerName");
+    const appealReviewerStats = document.getElementById("appealReviewerStats");
+    const appealTarget = document.getElementById("appealTarget");
+    const appealHoursReported = document.getElementById("appealHoursReported");
+    const appealReason = document.getElementById("appealReason");
+    const appealFeedback = document.getElementById("appealFeedback");
+    const appealSubmitBtn = document.getElementById("appealSubmitBtn");
+
+    let hoursChartInstance = null;
+    let complianceChartInstance = null;
+    let selectedReviewerRow = null;
+
+    const round2 = num => Math.round(num * 100) / 100;
+
+    function getTagClass(tag) {
+      const key = tag.toLowerCase();
+      if (key === "vacaciones") return "tag-vacaciones";
+      if (key === "off") return "tag-off";
+      if (key === "ml") return "tag-ml";
+      if (key === "festivo") return "tag-festivo";
+      if (key === "psg") return "tag-psg";
+      if (key === "thanks") return "tag-thanks";
+      return "tag-default";
+    }
+
+    function getBarColor(pct) {
+      if (pct >= 95) return "success";
+      if (pct >= 80) return "warning";
+      return "danger";
+    }
+
+    function getHexColor(pct) {
+      if (pct >= 95) return "#10b981";
+      if (pct >= 80) return "#f59e0b";
+      return "#ef4444";
+    }
+
+    function openAppealModal(reviewerName) {
+      const person = teamData.find(p => p.name === reviewerName);
+      if (!person) return;
+
+      const entries = person.days.map((val, i) => ({ label: q2Days[i], val }));
+      const vacationDays = entries.filter(
+        e => typeof e.val === "string" && e.val.trim().toLowerCase() === "vacaciones"
+      ).length;
+      const vacationAdded = round2(vacationDays * VACATION_HOURS_PER_DAY);
+      const adjustedWorked = round2(person.worked + vacationAdded);
+      const variance = round2(adjustedWorked - person.expected);
+
+      selectedReviewerRow = {
+        name: person.name,
+        baseWorked: person.worked,
+        vacationAdded,
+        adjustedWorked,
+        expected: person.expected,
+        variance
+      };
+
+      appealReviewerName.textContent = person.name;
+      appealReviewerStats.textContent =
+        `Worked Ajustado: ${adjustedWorked.toFixed(2)} hrs • Expected: ${person.expected.toFixed(2)} hrs • Balance: ${variance >= 0 ? '+' : ''}${variance.toFixed(2)} hrs`;
+
+      const options = [
+        ...entries.map(e => `<option value="${e.label} (${e.val === "" ? "Vacío" : e.val})">${e.label} — actual: ${e.val === "" ? "Vacío" : e.val}</option>`),
+        `<option value="Corte 25 de nov.">Corte 25 de nov. (corte vencido)</option>`,
+        `<option value="Total del corte Nov 16 – Nov 30">Total del corte Nov 16 – Nov 30</option>`
+      ];
+      appealTarget.innerHTML = options.join("");
+      appealHoursReported.value = "";
+      appealReason.value = "";
+      appealFeedback.innerHTML = "";
+      appealSubmitBtn.disabled = false;
+
+      appealModal.show();
+    }
+
+    appealForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!selectedReviewerRow) return;
+
+      const payload = {
+        reviewer: selectedReviewerRow.name,
+        period: "Nov 16 – Nov 30",
+        target: appealTarget.value,
+        suggestedHours: appealHoursReported.value ? Number(appealHoursReported.value) : null,
+        currentAdjustedWorked: selectedReviewerRow.adjustedWorked,
+        currentExpected: selectedReviewerRow.expected,
+        currentBalance: selectedReviewerRow.variance,
+        reason: appealReason.value.trim(),
+        sentAt: new Date().toISOString()
+      };
+
+      appealSubmitBtn.disabled = true;
+      appealFeedback.innerHTML = `<span class="text-muted">Enviando apelación al DM del supervisor...</span>`;
+
+      if (!APPEAL_WEBHOOK_URL) {
+        appealFeedback.innerHTML = `
+          <div class="alert alert-warning py-2 px-3 mb-0">
+            Falta configurar <strong>APPEAL_WEBHOOK_URL</strong> en el script. Payload listo:
+            <code class="d-block mt-1 small">${JSON.stringify(payload)}</code>
+          </div>
+        `;
+        appealSubmitBtn.disabled = false;
+        return;
+      }
+
+      try {
+        await fetch(APPEAL_WEBHOOK_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        appealFeedback.innerHTML = `
+          <div class="alert alert-success py-2 px-3 mb-0">
+            Apelación enviada. El bot notificará por DM a tu supervisor.
+          </div>
+        `;
+        setTimeout(() => appealModal.hide(), 1100);
+      } catch (err) {
+        appealFeedback.innerHTML = `
+          <div class="alert alert-danger py-2 px-3 mb-0">
+            No se pudo enviar (${err.message}). Revisa la URL o permisos del webhook.
+          </div>
+        `;
+        appealSubmitBtn.disabled = false;
+      }
+    });
+
+    function renderCharts(rows) {
+      if (typeof Chart === "undefined") return;
+
+      const labels = rows.map(r => r.name.split(" ")[0]);
+      const fullNames = rows.map(r => r.name);
+      const workedValues = rows.map(r => r.adjustedWorked);
+      const expectedValues = rows.map(r => r.expected);
+      const pctValues = rows.map(r => r.rawPct);
+      const barColors = rows.map(r => getHexColor(r.rawPct));
+
+      const hoursCtx = document.getElementById("hoursChart").getContext("2d");
+      if (hoursChartInstance) hoursChartInstance.destroy();
+      hoursChartInstance = new Chart(hoursCtx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Worked Ajustado (hrs)",
+              data: workedValues,
+              backgroundColor: "#2563eb",
+              borderRadius: 8
+            },
+            {
+              label: "Expected (104h)",
+              data: expectedValues,
+              backgroundColor: "#cbd5e1",
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "top" },
+            tooltip: {
+              callbacks: {
+                title: items => fullNames[items[0].dataIndex] || items[0].label
+              }
+            }
+          },
+          scales: {
+            y: { beginAtZero: true, max: 120, grid: { color: "#f1f5f9" } },
+            x: { grid: { display: false } }
+          }
+        }
+      });
+
+      const compCtx = document.getElementById("complianceChart").getContext("2d");
+      if (complianceChartInstance) complianceChartInstance.destroy();
+      complianceChartInstance = new Chart(compCtx, {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "% Cumplimiento",
+              data: pctValues,
+              backgroundColor: barColors,
+              borderRadius: 8
+            }
+          ]
+        },
+        options: {
+          indexAxis: "y",
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title: items => fullNames[items[0].dataIndex] || items[0].label,
+                label: ctx => `${ctx.parsed.x}%`
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, max: 110, grid: { color: "#f1f5f9" } },
+            y: { grid: { display: false } }
+          }
+        }
+      });
+    }
+
+    function renderCutoffTable(q) {
+      const filteredCutoff = cutoffNov25Data.filter(item => {
+        return !q || item.name.toLowerCase().includes(q);
+      });
+
+      cutoffTableBody.innerHTML = filteredCutoff.map(item => {
+        const difBadgeClass = item.dif > 0
+          ? "bg-success-subtle text-success"
+          : item.dif < 0
+            ? "bg-danger-subtle text-danger"
+            : "bg-secondary-subtle text-dark";
+        const octText = item.oct26 === null || item.oct26 === undefined ? "—" : item.oct26.toFixed(2);
+
+        return `
+          <tr>
+            <td class="ps-4 fw-semibold text-dark">${item.name}</td>
+            <td class="text-center">${item.days}</td>
+            <td class="text-center">${item.shift}</td>
+            <td class="text-end">${item.expected}</td>
+            <td class="text-end fw-semibold">${item.worked.toFixed(2)}</td>
+            <td class="text-end">
+              <span class="badge ${difBadgeClass} rounded-pill px-3 py-1 fw-semibold">${item.dif.toFixed(2)}</span>
+            </td>
+            <td class="pe-4 text-end ${item.oct26 !== null && item.oct26 !== undefined ? 'col-oct-soft' : 'text-muted'}">${octText}</td>
+          </tr>
+        `;
+      }).join("");
+
+      const isUnfiltered = !q;
+      const totalExpected = isUnfiltered
+        ? 480.00
+        : round2(filteredCutoff.reduce((s, r) => s + r.expected, 0));
+      const totalWorked = isUnfiltered
+        ? 475.33
+        : round2(filteredCutoff.reduce((s, r) => s + r.worked, 0));
+      const totalDif = isUnfiltered
+        ? -4.67
+        : round2(filteredCutoff.reduce((s, r) => s + r.dif, 0));
+
+      const cumplimientoPct = totalExpected > 0
+        ? (Math.round((totalWorked / totalExpected) * 1000) / 10).toFixed(1)
+        : "0.0";
+      const missingHours = round2(Math.max(0, totalExpected - totalWorked)).toFixed(2);
+      const extraHours = round2(Math.max(0, totalWorked - totalExpected)).toFixed(2);
+
+      cutoffTableFoot.innerHTML = `
+        <tr>
+          <td class="ps-4">Total</td>
+          <td></td>
+          <td class="text-center">Total</td>
+          <td class="text-end">${totalExpected.toFixed(2)}</td>
+          <td class="text-end">${totalWorked.toFixed(2)}</td>
+          <td class="text-end">
+            <span class="badge ${totalDif >= 0 ? 'bg-success-subtle text-success' : 'bg-danger-subtle text-danger'} rounded-pill px-3 py-1 fw-bold">
+              ${totalDif.toFixed(2)}
+            </span>
+          </td>
+          <td class="pe-4"></td>
+        </tr>
+      `;
+
+      cutoffSummaryRow.innerHTML = `
+        <div class="col-md-4">
+          <div class="mini-metric">
+            <div class="small text-muted fw-semibold text-uppercase">Cumplimiento (Corte 25 nov)</div>
+            <div class="fs-4 fw-bold text-primary mt-1">${cumplimientoPct}%</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="mini-metric">
+            <div class="small text-muted fw-semibold text-uppercase">Horas faltantes netas</div>
+            <div class="fs-4 fw-bold text-danger mt-1">${missingHours}</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="mini-metric">
+            <div class="small text-muted fw-semibold text-uppercase">Horas adicionales netas</div>
+            <div class="fs-4 fw-bold text-success mt-1">${extraHours}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const q = searchInput.value.trim().toLowerCase();
+
+      subtitleText.textContent = `Corte: Nov 16 – Nov 30 • Sumando Vacaciones al Worked (8h/día) • Meta: 104.00 hrs`;
+
+      const rows = teamData
+        .map(person => {
+          const entries = person.days.map((val, i) => ({ label: q2Days[i], val }));
+          const workedDaysCount = entries.filter(e => typeof e.val === "number" && e.val > 0).length;
+          const tags = [...new Set(entries.filter(e => typeof e.val === "string" && e.val.trim() !== "").map(e => e.val.trim()))];
+
+          const vacationDays = entries.filter(
+            e => typeof e.val === "string" && e.val.trim().toLowerCase() === "vacaciones"
+          ).length;
+          const vacationAdded = round2(vacationDays * VACATION_HOURS_PER_DAY);
+          const adjustedWorked = round2(person.worked + vacationAdded);
+
+          const rawPct = person.expected > 0 ? Math.round((adjustedWorked / person.expected) * 1000) / 10 : 0;
+          const barPct = Math.min(100, Math.max(0, rawPct));
+          const variance = round2(adjustedWorked - person.expected);
+          const color = getBarColor(rawPct);
+          const daySummary = entries
+            .filter(e => e.val !== "")
+            .map(e => `${e.label}: ${e.val}`)
+            .join(" | ");
+
+          return {
+            name: person.name,
+            workedDaysCount,
+            tags,
+            baseWorked: person.worked,
+            vacationDays,
+            vacationAdded,
+            adjustedWorked,
+            expected: person.expected,
+            rawPct,
+            barPct,
+            variance,
+            color,
+            daySummary
+          };
+        })
+        .filter(r => {
+          return !q ||
+            r.name.toLowerCase().includes(q) ||
+            r.tags.some(t => t.toLowerCase().includes(q));
+        });
+
+      const totalWorked = round2(rows.reduce((s, r) => s + r.adjustedWorked, 0));
+      const totalBaseWorked = round2(rows.reduce((s, r) => s + r.baseWorked, 0));
+      const totalWorkedDays = rows.reduce((s, r) => s + r.workedDaysCount, 0);
+      const totalExpected = round2(rows.reduce((s, r) => s + r.expected, 0));
+      const totalVacationAdded = round2(rows.reduce((s, r) => s + r.vacationAdded, 0));
+      const avgPct = rows.length ? Math.round((rows.reduce((s, r) => s + r.rawPct, 0) / rows.length) * 10) / 10 : 0;
+      const avgHoursPerDay = totalWorkedDays > 0 ? round2(totalBaseWorked / totalWorkedDays) : 0;
+      const diffTotal = round2(totalWorked - totalExpected);
+
+      kpiRow.innerHTML = `
+        <div class="col-md-3">
+          <div class="card visual-card kpi-accent-blue h-100">
+            <div class="card-body">
+              <span class="text-muted small text-uppercase fw-semibold">Total Horas Worked</span>
+              <h3 class="fw-bold text-primary mt-1 mb-0">${totalWorked} hrs</h3>
+              <small class="text-muted">Incluye +${totalVacationAdded}h vac. • Meta: ${totalExpected}h</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card visual-card kpi-accent-emerald h-100">
+            <div class="card-body">
+              <span class="text-muted small text-uppercase fw-semibold">Cumplimiento Promedio</span>
+              <h3 class="fw-bold text-success mt-1 mb-0">${avgPct}%</h3>
+              <small class="text-muted">Sobre ${rows.length} colaboradores</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card visual-card kpi-accent-amber h-100">
+            <div class="card-body">
+              <span class="text-muted small text-uppercase fw-semibold">Promedio Horas / Día</span>
+              <h3 class="fw-bold text-dark mt-1 mb-0">${avgHoursPerDay.toFixed(2)} hrs</h3>
+              <small class="text-muted">${totalBaseWorked.toFixed(2)}h base en ${totalWorkedDays} días con horas</small>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card visual-card kpi-accent-slate h-100">
+            <div class="card-body">
+              <span class="text-muted small text-uppercase fw-semibold">Diferencia Total</span>
+              <h3 class="fw-bold ${diffTotal >= 0 ? 'text-success' : 'text-danger'} mt-1 mb-0">
+                ${diffTotal >= 0 ? '+' : ''}${diffTotal} hrs
+              </h3>
+              <small class="text-muted">Worked ajustado menos Expected</small>
+            </div>
+          </div>
+        </div>
+      `;
+
+      tableBody.innerHTML = rows.map(r => `
+        <tr>
+          <td class="ps-4">
+            <div class="d-flex align-items-center gap-2">
+              <span class="fw-bold text-dark reviewer-trigger" onclick="openAppealModal('${r.name.replace(/'/g, "\\'")}')">${r.name}</span>
+              <button type="button" class="btn btn-sm btn-outline-primary py-0 px-2 rounded-pill" style="font-size: 0.72rem;" onclick="openAppealModal('${r.name.replace(/'/g, "\\'")}')">
+                Apelar o Ajuste de Horas
+              </button>
+            </div>
+            <div class="mt-1">
+              ${r.tags.map(t => `<span class="tag-pill ${getTagClass(t)}">${t}</span>`).join("")}
+            </div>
+            <div class="day-strip mt-1">${r.daySummary || "Sin registros"}</div>
+          </td>
+          <td class="text-center">
+            <span class="badge bg-light text-dark border px-3 py-2 fw-semibold">${r.workedDaysCount} días</span>
+          </td>
+          <td class="text-end">${r.expected.toFixed(2)} hrs</td>
+          <td class="text-end">
+            <div class="fw-bold text-dark">${r.adjustedWorked.toFixed(2)} hrs</div>
+            ${r.vacationAdded > 0
+              ? `<small class="text-primary fw-medium">Base ${r.baseWorked.toFixed(2)}h + ${r.vacationAdded}h (${r.vacationDays}d vac.)</small>`
+              : `<small class="text-muted">Base ${r.baseWorked.toFixed(2)}h</small>`}
+          </td>
+          <td class="text-end ${r.variance >= 0 ? 'text-success' : 'text-danger'} fw-bold">
+            ${r.variance >= 0 ? '+' + r.variance.toFixed(2) : r.variance.toFixed(2)} hrs
+          </td>
+          <td class="pe-4">
+            <div class="d-flex align-items-center gap-2">
+              <div class="progress flex-grow-1 rounded-pill" style="height: 12px; background-color: #e2e8f0;">
+                <div class="progress-bar bg-${r.color} rounded-pill" style="width: ${r.barPct}%"></div>
+              </div>
+              <span class="small fw-bold text-end" style="width: 54px;">${r.rawPct}%</span>
+            </div>
+          </td>
+        </tr>
+      `).join("");
+
+      renderCharts(rows);
+      renderCutoffTable(q);
+    }
+
+    searchInput.addEventListener("input", render);
+    render();
+  </script>
+</body>
+</html>
