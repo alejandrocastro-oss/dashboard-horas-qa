@@ -584,7 +584,7 @@ let currentCutoffLabel = getYesterdayCutoffLabel();
       return match ? Number(match[1]) : null;
     }
 
-    function buildDynamicCutoffRows() {
+function buildDynamicCutoffRows() {
       const yesterday = getYesterdayDate();
       const cutoffDayNum = yesterday.getDate();
 
@@ -619,25 +619,12 @@ let currentCutoffLabel = getYesterdayCutoffLabel();
           const cleanText = String(rawVal).trim();
           const tag = cleanText.toLowerCase();
 
-          // Días descontados / no laborables: Off, ML, Festivo, PSG
-          if (
-            tag === "off" ||
-            tag === "ml" ||
-            tag === "festivo" ||
-            tag === "psg" ||
-            tag.includes("off") ||
-            tag.includes("festivo") ||
-            tag.includes("psg") ||
-            /\bml\b/.test(tag)
-          ) {
-            const embeddedHours = parseFloat(cleanText.replace(",", "."));
-            if (!isNaN(embeddedHours) && embeddedHours > 0) {
-              baseHours = round2(baseHours + embeddedHours);
-            }
+          // Descanso programado: no suma día ni horas esperadas
+          if (tag === "off" || tag.includes("off")) {
             return;
           }
 
-          // Vacaciones: +8 horas a Worked y cuenta como día esperado
+          // Vacaciones: cuenta como día, suma +8h a Worked y +8h a Expected
           if (tag === "vacaciones" || tag.includes("vacaciones")) {
             daysCount += 1;
             vacationHours = round2(vacationHours + 8);
@@ -645,7 +632,28 @@ let currentCutoffLabel = getYesterdayCutoffLabel();
             return;
           }
 
-          // Si el Sheet mandó un número en formato texto
+          // ML, Thanks, PSG (y Festivo): días esperados donde el reviewer no se presentó / no trabajó horas
+          // Cuentan en DAYS y suman +8h a EXPECTED, pero 0h a WORKED (salvo que traigan número)
+          if (
+            tag === "ml" ||
+            tag === "thanks" ||
+            tag === "psg" ||
+            tag === "festivo" ||
+            /\bml\b/.test(tag) ||
+            tag.includes("thanks") ||
+            tag.includes("psg") ||
+            tag.includes("festivo")
+          ) {
+            daysCount += 1;
+            expectedHours = round2(expectedHours + 8);
+            const embeddedHours = parseFloat(cleanText.replace(",", "."));
+            if (!isNaN(embeddedHours) && embeddedHours > 0) {
+              baseHours = round2(baseHours + embeddedHours);
+            }
+            return;
+          }
+
+          // Número en formato texto
           const numVal = Number(cleanText.replace(",", "."));
           if (!isNaN(numVal) && cleanText !== "") {
             if (numVal > 0) {
