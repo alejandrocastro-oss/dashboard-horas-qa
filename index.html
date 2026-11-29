@@ -271,8 +271,6 @@
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script>
     const VACATION_HOURS_PER_DAY = 8;
-
-    
     const APPEAL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwpThAd-4_s8uNaTEyaPnzsT2u9MWgDRO6bQITCRjQKblcFRRdsweiHNRytTnEPmxo5/exec";
 
     const q2Days = [
@@ -792,8 +790,35 @@
       renderCutoffTable(q);
     }
 
+    async function loadDashboardData() {
+      // Muestra primero los datos locales mientras consulta la hoja
+      render();
+
+      if (!APPEAL_WEBHOOK_URL) return;
+
+      try {
+        const res = await fetch(APPEAL_WEBHOOK_URL, { method: "GET" });
+        if (!res.ok) return;
+
+        const data = await res.json();
+        if (data && data.ok) {
+          if (Array.isArray(data.teamData) && data.teamData.length > 0) {
+            teamData.length = 0;
+            teamData.push(...data.teamData);
+          }
+          if (Array.isArray(data.cutoffNov25Data) && data.cutoffNov25Data.length > 0) {
+            cutoffNov25Data.length = 0;
+            cutoffNov25Data.push(...data.cutoffNov25Data);
+          }
+          render();
+        }
+      } catch (err) {
+        console.warn("No se pudo actualizar desde Google Sheets, usando datos locales:", err);
+      }
+    }
+
     searchInput.addEventListener("input", render);
-    render();
+    loadDashboardData();
   </script>
 </body>
 </html>
