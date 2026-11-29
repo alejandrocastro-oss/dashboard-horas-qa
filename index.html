@@ -598,7 +598,7 @@ let currentCutoffLabel = getYesterdayCutoffLabel();
           const dayLabel = q2Days[idx];
           const dayNum = parseDayNumberFromLabel(dayLabel);
 
-          // Días del 16 al 30 y hasta el día vencido (ayer)
+          // Solo días del 16 al 30 y hasta el día vencido (ayer)
           if (dayNum === null || dayNum < 16 || dayNum > 30 || dayNum > cutoffDayNum) {
             return;
           }
@@ -616,35 +616,43 @@ let currentCutoffLabel = getYesterdayCutoffLabel();
             return;
           }
 
-          const tag = String(rawVal).trim().toLowerCase();
+          const cleanText = String(rawVal).trim();
+          const tag = cleanText.toLowerCase();
 
-          if (tag === "off") {
-            // Se deja tal cual
+          // Días descontados / no laborables: Off, ML, Festivo, PSG
+          if (
+            tag === "off" ||
+            tag === "ml" ||
+            tag === "festivo" ||
+            tag === "psg" ||
+            tag.includes("off") ||
+            tag.includes("festivo") ||
+            tag.includes("psg") ||
+            /\bml\b/.test(tag)
+          ) {
+            const embeddedHours = parseFloat(cleanText.replace(",", "."));
+            if (!isNaN(embeddedHours) && embeddedHours > 0) {
+              baseHours = round2(baseHours + embeddedHours);
+            }
             return;
           }
 
-          if (tag === "vacaciones") {
+          // Vacaciones: +8 horas a Worked y cuenta como día esperado
+          if (tag === "vacaciones" || tag.includes("vacaciones")) {
             daysCount += 1;
             vacationHours = round2(vacationHours + 8);
             expectedHours = round2(expectedHours + 8);
             return;
           }
 
-          if (tag === "festivo" || tag === "ml") {
-            // Recuperar horas menos 8 horas
-            daysCount += 1;
-            expectedHours = round2(Math.max(0, expectedHours - 8));
-            return;
-          }
-
-          const numVal = Number(tag);
-          if (!isNaN(numVal) && tag !== "") {
-            daysCount += 1;
-            baseHours = round2(baseHours + numVal);
-            expectedHours = round2(expectedHours + 8);
-          } else {
-            daysCount += 1;
-            expectedHours = round2(expectedHours + 8);
+          // Si el Sheet mandó un número en formato texto
+          const numVal = Number(cleanText.replace(",", "."));
+          if (!isNaN(numVal) && cleanText !== "") {
+            if (numVal > 0) {
+              daysCount += 1;
+              baseHours = round2(baseHours + numVal);
+              expectedHours = round2(expectedHours + 8);
+            }
           }
         });
 
