@@ -49,7 +49,53 @@
     .tag-psg { background: #ede9fe; color: #5b21b6; }
     .tag-thanks { background: #fce7f3; color: #9d174d; }
     .tag-default { background: #e2e8f0; color: #334155; }
-
+    .day-tiles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.45rem;
+    }
+    .day-tile {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      padding: 0.28rem 0.45rem;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      line-height: 1.15;
+      font-size: 0.72rem;
+    }
+    .day-tile-label {
+      font-size: 0.64rem;
+      opacity: 0.85;
+      font-weight: 600;
+    }
+    .day-tile-val {
+      font-weight: 700;
+      margin-top: 1px;
+    }
+    .day-tile-ok {
+      background-color: #dcfce7;
+      border-color: #86efac;
+      color: #166534;
+    }
+    .day-tile-low {
+      background-color: #ffedd5;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+    .day-tile-vac {
+      background-color: #e0f2fe;
+      border-color: #7dd3fc;
+      color: #0369a1;
+    }
+    .day-tile-tag {
+      background-color: #f1f5f9;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
     .day-strip {
       font-size: 0.76rem;
       line-height: 1.45;
@@ -387,7 +433,45 @@
       if (pct >= 80) return "#f59e0b";
       return "#ef4444";
     }
+    function renderDayTiles(entries) {
+      const tiles = (entries || [])
+        .filter(e => e.val !== "" && e.val !== null && e.val !== undefined)
+        .map(e => {
+          const raw = e.val;
+          const num = typeof raw === "number"
+            ? raw
+            : (typeof raw === "string" && raw.trim() !== "" && !isNaN(Number(raw.trim().replace(",", ".")))
+                ? Number(raw.trim().replace(",", "."))
+                : null);
 
+          if (num !== null && !isNaN(num) && num > 0) {
+            const tileClass = num >= 8 ? "day-tile-ok" : "day-tile-low";
+            const badgeIcon = num >= 8 ? "✓" : "−";
+            return `
+              <span class="day-tile ${tileClass}" title="${e.label}: ${num.toFixed(2)} hrs (Meta: 8.00 hrs)">
+                <span class="day-tile-label">${e.label}</span>
+                <span class="day-tile-val">${badgeIcon} ${num.toFixed(2)}h</span>
+              </span>
+            `;
+          }
+
+          const textVal = String(raw).trim();
+          const lower = textVal.toLowerCase();
+          const tileClass = lower.includes("vacaciones") ? "day-tile-vac" : "day-tile-tag";
+
+          return `
+            <span class="day-tile ${tileClass}" title="${e.label}: ${textVal}">
+              <span class="day-tile-label">${e.label}</span>
+              <span class="day-tile-val">${textVal}</span>
+            </span>
+          `;
+        });
+
+      if (!tiles.length) {
+        return `<div class="day-strip mt-1">Sin registros</div>`;
+      }
+      return `<div class="day-tiles">${tiles.join("")}</div>`;
+    }
     function openAppealModal(reviewerName) {
       const person = teamData.find(p => p.name === reviewerName);
       if (!person) return;
@@ -883,6 +967,8 @@ function buildDynamicCutoffRows() {
             barPct,
             variance,
             color,
+            entries,
+            daySummary
             daySummary
           };
         })
@@ -954,7 +1040,7 @@ function buildDynamicCutoffRows() {
             <div class="mt-1">
               ${r.tags.map(t => `<span class="tag-pill ${getTagClass(t)}">${t}</span>`).join("")}
             </div>
-            <div class="day-strip mt-1">${r.daySummary || "Sin registros"}</div>
+           ${renderDayTiles(r.entries)}
           </td>
           <td class="text-center">
             <span class="badge bg-light text-dark border px-3 py-2 fw-semibold">${r.workedDaysCount} días</span>
