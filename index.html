@@ -8,47 +8,59 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
   :root {
-      --bg-app: #dbeafe;
-      --card-radius: 16px;
-    }
-    body {
-      background-color: var(--bg-app);
-      color: #1e293b;
-    }
-    .hero-header {
-      background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 100%);
-      color: #fff;
-      border-radius: 20px;
-      padding: 1.5rem 1.75rem;
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
-    }
-    .visual-card {
-      border: none;
-      border-radius: var(--card-radius);
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
-      background: #ffffff;
-    }
-    .kpi-accent-blue { border-left: 5px solid #2563eb !important; }
-    .kpi-accent-emerald { border-left: 5px solid #10b981 !important; }
-    .kpi-accent-amber { border-left: 5px solid #f59e0b !important; }
-    .kpi-accent-slate { border-left: 5px solid #6366f1 !important; }
+    --bg-app: #0b0f19;          /* Fondo general más oscuro */
+    --bg-card: #151b2a;         /* Tarjetas en azul pizarra oscuro */
+    --border-card: #222e45;     /* Bordes sutiles para delimitar las tarjetas */
+    --text-main: #f1f5f9;       /* Texto principal claro */
+    --text-muted: #94a3b8;      /* Texto secundario y etiquetas tenues */
+    --card-radius: 16px;
+  }
 
-    .tag-pill {
-      display: inline-block;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      margin-right: 0.25rem;
-      margin-bottom: 0.2rem;
-    }
-    .tag-vacaciones { background: #e0f2fe; color: #0369a1; }
-    .tag-off { background: #f1f5f9; color: #475569; }
-    .tag-ml { background: #fef3c7; color: #92400e; }
-    .tag-festivo { background: #dcfce7; color: #166534; }
-    .tag-psg { background: #ede9fe; color: #5b21b6; }
-    .tag-thanks { background: #fce7f3; color: #9d174d; }
-    .tag-default { background: #e2e8f0; color: #334155; }
+  body {
+    background-color: var(--bg-app);
+    color: var(--text-main);
+  }
+
+  .hero-header {
+    background: linear-gradient(135deg, #0e172a 0%, #1e3a8a 100%);
+    color: #ffffff;
+    border-radius: 20px;
+    padding: 1.5rem 1.75rem;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  }
+
+  .visual-card {
+    border: 1px solid var(--border-card);
+    border-radius: var(--card-radius);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    background: var(--bg-card);
+  }
+
+  /* Indicadores laterales de las tarjetas de KPI */
+  .kpi-accent-blue { border-left: 5px solid #3b82f6 !important; }
+  .kpi-accent-emerald { border-left: 5px solid #10b981 !important; }
+  .kpi-accent-amber { border-left: 5px solid #f59e0b !important; }
+  .kpi-accent-slate { border-left: 5px solid #64748b !important; }
+
+  /* Estilos para etiquetas generales de estado en la parte superior */
+  .tag-pill {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    margin-right: 0.25rem;
+    margin-bottom: 0.2rem;
+  }
+
+  /* Adaptación de colores de las etiquetas de estado a modo oscuro (fondos semitransparentes) */
+  .tag-vacaciones { background: rgba(3, 105, 161, 0.25); border: 1px solid #0284c7; color: #7dd3fc; }
+  .tag-off { background: rgba(51, 65, 85, 0.4); border: 1px solid #475569; color: #cbd5e1; }
+  .tag-ml { background: rgba(146, 64, 14, 0.25); border: 1px solid #b45309; color: #fde047; }
+  .tag-festivo { background: rgba(22, 101, 52, 0.25); border: 1px solid #15803d; color: #86efac; }
+  .tag-psg { background: rgba(107, 33, 168, 0.25); border: 1px solid #7e22ce; color: #e9d5ff; }
+  .tag-thanks { background: rgba(157, 23, 77, 0.25); border: 1px solid #be185d; color: #fbcfe8; }
+  .tag-default { background: rgba(30, 41, 59, 0.5); border: 1px solid #334155; color: #94a3b8; }
     .day-tiles {
       display: flex;
       flex-wrap: wrap;
