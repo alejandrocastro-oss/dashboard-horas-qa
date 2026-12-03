@@ -240,6 +240,38 @@
       border-color: var(--border-card) !important;
     }
 
+    .main-tabs .nav-link {
+      border-radius: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      margin-right: 0.5rem;
+      padding: 0.55rem 1.1rem;
+    }
+
+    .main-tabs .nav-link.active {
+      background: #2563eb;
+      border-color: #2563eb;
+      color: #ffffff;
+    }
+
+    #tabPrenomina .form-control,
+    #tabPrenomina .form-select,
+    #tabPrenomina .input-group-text {
+      background-color: var(--bg-app);
+      border-color: var(--border-card);
+      color: var(--text-main);
+    }
+
+    #tabPrenomina .form-control[readonly] {
+      opacity: 0.8;
+    }
+
+    #tabPrenomina .form-text {
+      color: var(--text-muted);
+    }
+
     .mini-metric {
       border-radius: 12px;
       padding: 0.9rem 1.1rem;
@@ -282,6 +314,16 @@
       </div>
     </div>
 
+    <ul class="nav nav-pills main-tabs mb-4" role="tablist">
+      <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="tabBtnHoras" type="button" data-tab="horas" role="tab" aria-controls="tabHoras" aria-selected="true">⏱️ Horas</button>
+      </li>
+      <li class="nav-item" role="presentation">
+        <button class="nav-link" id="tabBtnPrenomina" type="button" data-tab="prenomina" role="tab" aria-controls="tabPrenomina" aria-selected="false">💵 Prenómina</button>
+      </li>
+    </ul>
+
+    <div id="tabHoras" role="tabpanel" aria-labelledby="tabBtnHoras">
     <div class="row g-3 mb-4" id="kpiRow"></div>
 
     <div class="row g-3 mb-4">
@@ -374,6 +416,194 @@
         <div class="row g-3" id="cutoffSummaryRow"></div>
       </div>
     </div>
+    </div><!-- /tabHoras -->
+
+    <div id="tabPrenomina" class="d-none" role="tabpanel" aria-labelledby="tabBtnPrenomina">
+      <!-- Barra de sesión -->
+      <div class="card visual-card mb-4">
+        <div class="card-body px-4 py-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div>
+            <h5 class="fw-bold mb-0">Prenómina QA</h5>
+            <small class="text-muted" id="pnPeriodText">—</small>
+          </div>
+          <div class="d-flex align-items-center gap-2" id="pnSessionBox"></div>
+        </div>
+      </div>
+
+      <!-- Estados: cargando / sin sesión / sin acceso -->
+      <div id="pnGate" class="card visual-card mb-4">
+        <div class="card-body p-4 text-center" id="pnGateBody">
+          <div class="text-muted">Cargando…</div>
+        </div>
+      </div>
+
+      <!-- Vista QA -->
+      <div id="pnQaView" class="d-none">
+        <div class="row g-3 mb-4">
+          <div class="col-lg-5">
+            <div class="card visual-card h-100">
+              <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+                <h5 class="fw-bold mb-0">Captura</h5>
+                <small class="text-muted">Las horas vienen del dashboard; puedes ajustarlas</small>
+              </div>
+              <form id="pnForm" class="card-body px-4 pb-4" novalidate>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small" for="pnColaborador">Colaborador</label>
+                  <input id="pnColaborador" class="form-control" type="text" readonly />
+                </div>
+                <div class="row g-2">
+                  <div class="col-sm-6 mb-3">
+                    <label class="form-label fw-semibold small" for="pnHorasNormales">Horas trabajadas</label>
+                    <input id="pnHorasNormales" class="form-control" type="number" step="0.01" min="0" required />
+                    <div class="form-text" id="pnHorasNormalesHint"></div>
+                  </div>
+                  <div class="col-sm-6 mb-3">
+                    <label class="form-label fw-semibold small" for="pnTarifaHora">Pago por hora promedio (USD)</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="pnTarifaHora" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" required />
+                    </div>
+                  </div>
+                  <div class="col-sm-6 mb-3">
+                    <label class="form-label fw-semibold small" for="pnHorasFeriado">Horas en día feriado</label>
+                    <input id="pnHorasFeriado" class="form-control" type="number" step="0.01" min="0" />
+                    <div class="form-text" id="pnHorasFeriadoHint"></div>
+                  </div>
+                  <div class="col-sm-6 mb-3">
+                    <label class="form-label fw-semibold small" for="pnTarifaFeriado">Pago por hora feriado (USD)</label>
+                    <div class="input-group">
+                      <span class="input-group-text">$</span>
+                      <input id="pnTarifaFeriado" class="form-control" type="number" step="0.01" min="0" placeholder="0.00" />
+                    </div>
+                    <div class="form-text">Déjalo en 0 si no trabajaste feriado</div>
+                  </div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small" for="pnTipoCambio">Tipo de cambio (MXN por 1 USD)</label>
+                  <div class="input-group">
+                    <input id="pnTipoCambio" class="form-control" type="number" step="0.0001" min="0" placeholder="Ej. 18.2500" />
+                    <button class="btn btn-outline-primary" type="button" id="pnFxBtn">Usar el de hoy</button>
+                  </div>
+                  <div class="form-text" id="pnFxHint"></div>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label fw-semibold small" for="pnNotas">Notas (opcional)</label>
+                  <textarea id="pnNotas" class="form-control" rows="2" maxlength="500" placeholder="Ej. bono, ajuste, aclaración…"></textarea>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  <button type="submit" class="btn btn-primary fw-semibold px-4" id="pnSaveBtn">Guardar prenómina</button>
+                  <button type="button" class="btn btn-outline-secondary" id="pnResetBtn">Volver a horas del dashboard</button>
+                </div>
+                <div class="small mt-3" id="pnFeedback"></div>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div class="card visual-card h-100">
+              <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0 d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <h5 class="fw-bold mb-0">Resultado</h5>
+                  <small class="text-muted">Horas × tarifa, convertido a pesos</small>
+                </div>
+                <span class="badge rounded-pill px-3 py-2" id="pnSavedBadge"></span>
+              </div>
+              <div class="card-body px-4 pb-4">
+                <div class="row g-3 mb-3">
+                  <div class="col-sm-6">
+                    <div class="mini-metric border kpi-accent-blue">
+                      <div class="small text-muted fw-semibold text-uppercase">Total USD</div>
+                      <div class="fs-3 fw-bold text-primary mt-1" id="pnTotalUsd">—</div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="mini-metric border kpi-accent-emerald">
+                      <div class="small text-muted fw-semibold text-uppercase">Total MXN</div>
+                      <div class="fs-3 fw-bold text-success mt-1" id="pnTotalMxn">—</div>
+                    </div>
+                  </div>
+                </div>
+                <div class="table-responsive">
+                  <table class="table align-middle mb-0 cutoff-clean-table">
+                    <thead>
+                      <tr>
+                        <th class="ps-3">Concepto</th>
+                        <th class="text-end">Horas</th>
+                        <th class="text-end">Tarifa USD</th>
+                        <th class="text-end">USD</th>
+                        <th class="pe-3 text-end">MXN</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pnBreakdown"></tbody>
+                    <tfoot class="fw-bold" id="pnBreakdownFoot"></tfoot>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card visual-card mb-4">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-2">
+            <h5 class="fw-bold mb-0">Mis prenóminas guardadas</h5>
+            <small class="text-muted">Se guardan en tu cuenta; las ves al volver a entrar desde cualquier compu</small>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 cutoff-clean-table">
+                <thead>
+                  <tr>
+                    <th class="ps-4">Periodo</th>
+                    <th class="text-end">Horas</th>
+                    <th class="text-end">Hrs feriado</th>
+                    <th class="text-end">Total USD</th>
+                    <th class="text-end">T.C.</th>
+                    <th class="text-end">Total MXN</th>
+                    <th>Guardado</th>
+                    <th class="pe-4 text-end"></th>
+                  </tr>
+                </thead>
+                <tbody id="pnHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Vista supervisores -->
+      <div id="pnSupView" class="d-none">
+        <div class="card visual-card mb-4">
+          <div class="card-header bg-transparent border-0 pt-4 px-4 pb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+              <h5 class="fw-bold mb-0">Prenóminas del equipo</h5>
+              <small class="text-muted">Solo lectura • lo que cada QA guardó</small>
+            </div>
+            <select id="pnSupPeriod" class="form-select" style="max-width: 260px;" aria-label="Periodo"></select>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover align-middle mb-0 cutoff-clean-table">
+                <thead>
+                  <tr>
+                    <th class="ps-4">Colaborador</th>
+                    <th class="text-end">Horas</th>
+                    <th class="text-end">Tarifa</th>
+                    <th class="text-end">Hrs feriado</th>
+                    <th class="text-end">Tarifa feriado</th>
+                    <th class="text-end">Total USD</th>
+                    <th class="text-end">T.C.</th>
+                    <th class="text-end">Total MXN</th>
+                    <th class="pe-4">Guardado</th>
+                  </tr>
+                </thead>
+                <tbody id="pnSupBody"></tbody>
+                <tfoot class="fw-bold" id="pnSupFoot"></tfoot>
+              </table>
+            </div>
+          </div>
+          <div class="card-footer border-0 px-4 pt-2 pb-4 small text-muted" id="pnSupMissing"></div>
+        </div>
+      </div>
+    </div><!-- /tabPrenomina -->
   </div>
 
   <!-- Modal de Apelación hacia DM del Supervisor -->
@@ -423,6 +653,7 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.min.js"></script>
   <script>
     const THEME_STORAGE_KEY = "dashboard_qa_theme";
 
@@ -1258,6 +1489,7 @@ async function loadDashboardData() {
           }
 
           render();
+          if (typeof window.onTeamDataUpdated === "function") window.onTeamDataUpdated();
         }
       } catch (err) {
         console.warn("No se pudo actualizar desde Google Sheets, usando datos locales:", err);
@@ -1266,6 +1498,484 @@ async function loadDashboardData() {
 
     searchInput.addEventListener("input", render);
     loadDashboardData();
+  </script>
+  <script>
+    /* =====================================================================
+       Pestañas Horas / Prenómina
+       ===================================================================== */
+    const TAB_STORAGE_KEY = "dashboard_qa_tab";
+
+    function showTab(tab) {
+      const isPn = tab === "prenomina";
+      document.getElementById("tabHoras").classList.toggle("d-none", isPn);
+      document.getElementById("tabPrenomina").classList.toggle("d-none", !isPn);
+      document.querySelectorAll(".main-tabs .nav-link").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle("active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      localStorage.setItem(TAB_STORAGE_KEY, tab);
+      if (isPn) pnInit();
+    }
+
+    document.querySelectorAll(".main-tabs .nav-link").forEach(btn => {
+      btn.addEventListener("click", () => showTab(btn.dataset.tab));
+    });
+
+    /* =====================================================================
+       Prenómina (Supabase: tablas prenomina_acceso y prenominas)
+       ===================================================================== */
+    const SUPABASE_URL = "https://xvlrnhirysrxktnwqmkd.supabase.co";
+    const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh2bHJuaGlyeXNyeGt0bndxbWtkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTE2MDI0NTMsImV4cCI6MjEwNzE3ODQ1M30.8ju0FiIxbGg34NDKKN2oZfQFzlU3nxo5B02MqbdXrr8"; // llave pública (anon); la seguridad la da RLS
+    const FX_URL = "https://open.er-api.com/v6/latest/USD";
+    const HOLIDAY_TAGS = ["festivo", "feriado", "thanks", "holiday"];
+    const MONTHS = { ene: 0, jan: 0, feb: 1, mar: 2, abr: 3, apr: 3, may: 4, jun: 5, jul: 6, ago: 7, aug: 7, sep: 8, oct: 9, nov: 10, dic: 11, dec: 11 };
+
+    const pnEl = id => document.getElementById(id);
+    const pnEsc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const pnNum = v => { const n = Number(String(v ?? "").replace(",", ".")); return isFinite(n) && n > 0 ? n : 0; };
+    const pnMoney = (n, cur) => `$${Number(n || 0).toLocaleString("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ${cur}`;
+    const pnHrs = n => `${Number(n || 0).toFixed(2)} h`;
+    const pnDate = iso => iso ? new Date(iso).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" }) : "—";
+
+    let pnClient = null;
+    let pnStarted = false;
+    let pnSession = null;
+    let pnAccess = null;      // { email, nombre_dashboard, rol }
+    let pnRows = [];          // prenóminas visibles para el usuario
+    let pnDirty = false;      // el usuario editó horas a mano
+
+    // Periodo actual a partir de q2Days ("nov 16" … "nov 30")
+    function pnCurrentPeriod() {
+      const parse = label => {
+        const m = String(label || "").trim().toLowerCase().match(/^([a-z]{3})\w*\s+(\d{1,2})$/);
+        return m && m[1] in MONTHS ? { month: MONTHS[m[1]], day: Number(m[2]) } : null;
+      };
+      const first = parse(q2Days[0]);
+      const last = parse(q2Days[q2Days.length - 1]);
+      if (!first || !last) return { key: "sin-periodo", label: "Periodo actual" };
+      const today = new Date();
+      const year = first.month > today.getMonth() + 1 ? today.getFullYear() - 1 : today.getFullYear();
+      const pad = n => String(n).padStart(2, "0");
+      const iso = d => `${year}-${pad(d.month + 1)}-${pad(d.day)}`;
+      const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+      return {
+        key: `${iso(first)}_${iso(last)}`,
+        label: `${cap(q2Days[0])} – ${cap(q2Days[q2Days.length - 1])}, ${year}`
+      };
+    }
+
+    // Horas del dashboard para una persona: base + vacaciones, y horas en feriado
+    function pnHoursFor(name) {
+      const person = teamData.find(p => p.name.toLowerCase() === String(name || "").toLowerCase());
+      if (!person) return null;
+      let vacationDays = 0;
+      let holidayHours = 0;
+      const holidayDays = [];
+      person.days.forEach((val, i) => {
+        if (typeof val !== "string") return;
+        const tag = val.trim().toLowerCase();
+        if (tag.includes("vacaciones")) vacationDays += 1;
+        if (HOLIDAY_TAGS.some(h => tag.includes(h))) {
+          const m = val.match(/(\d+(?:[.,]\d+)?)/);
+          const hrs = m ? pnNum(m[1]) : 0;
+          holidayHours += hrs;
+          holidayDays.push(`${q2Days[i]}${hrs ? ` (${hrs.toFixed(2)} h)` : ""}`);
+        }
+      });
+      const base = round2(Number(person.worked) || 0);
+      const vac = round2(vacationDays * VACATION_HOURS_PER_DAY);
+      return { base, vac, vacationDays, total: round2(base + vac), holidayHours: round2(holidayHours), holidayDays };
+    }
+
+    function pnCalc() {
+      const hn = pnNum(pnEl("pnHorasNormales").value);
+      const th = pnNum(pnEl("pnTarifaHora").value);
+      const hf = pnNum(pnEl("pnHorasFeriado").value);
+      const tf = pnNum(pnEl("pnTarifaFeriado").value);
+      const fx = pnNum(pnEl("pnTipoCambio").value);
+      const normal = round2(hn * th);
+      const feriado = round2(hf * tf);
+      const usd = round2(normal + feriado);
+      return { hn, th, hf, tf, fx, normal, feriado, usd, mxn: round2(usd * fx) };
+    }
+
+    function pnRenderResult() {
+      const c = pnCalc();
+      const mxn = v => c.fx > 0 ? pnMoney(v * c.fx, "MXN") : `<span class="text-muted">—</span>`;
+      pnEl("pnTotalUsd").textContent = pnMoney(c.usd, "USD");
+      pnEl("pnTotalMxn").innerHTML = c.fx > 0 ? pnMoney(c.mxn, "MXN") : `<span class="fs-6 text-muted">Falta tipo de cambio</span>`;
+      pnEl("pnBreakdown").innerHTML = `
+        <tr>
+          <td class="ps-3">Horas trabajadas</td>
+          <td class="text-end">${pnHrs(c.hn)}</td>
+          <td class="text-end">${pnMoney(c.th, "")}</td>
+          <td class="text-end">${pnMoney(c.normal, "")}</td>
+          <td class="pe-3 text-end">${mxn(c.normal)}</td>
+        </tr>
+        <tr>
+          <td class="ps-3">Horas en feriado</td>
+          <td class="text-end">${pnHrs(c.hf)}</td>
+          <td class="text-end">${pnMoney(c.tf, "")}</td>
+          <td class="text-end">${pnMoney(c.feriado, "")}</td>
+          <td class="pe-3 text-end">${mxn(c.feriado)}</td>
+        </tr>`;
+      pnEl("pnBreakdownFoot").innerHTML = `
+        <tr>
+          <td class="ps-3">Total</td>
+          <td class="text-end">${pnHrs(c.hn + c.hf)}</td>
+          <td class="text-end text-muted small">${c.fx > 0 ? `T.C. ${c.fx.toFixed(4)}` : ""}</td>
+          <td class="text-end">${pnMoney(c.usd, "USD")}</td>
+          <td class="pe-3 text-end">${c.fx > 0 ? pnMoney(c.mxn, "MXN") : "—"}</td>
+        </tr>`;
+    }
+
+    function pnFillHoursFromDashboard() {
+      const h = pnAccess ? pnHoursFor(pnAccess.nombre_dashboard) : null;
+      if (!h) {
+        pnEl("pnHorasNormalesHint").textContent = "No encontré tus horas en el dashboard; captúralas a mano.";
+        pnEl("pnHorasFeriadoHint").textContent = "";
+        return;
+      }
+      pnEl("pnHorasNormales").value = h.total.toFixed(2);
+      pnEl("pnHorasFeriado").value = h.holidayHours.toFixed(2);
+      pnDirty = false;
+      pnRenderHints();
+      pnRenderResult();
+    }
+
+    function pnRenderHints() {
+      const h = pnAccess ? pnHoursFor(pnAccess.nombre_dashboard) : null;
+      if (!h) return;
+      pnEl("pnHorasNormalesHint").textContent = h.vac > 0
+        ? `Dashboard: ${h.base.toFixed(2)} h + ${h.vac.toFixed(2)} h de vacaciones (${h.vacationDays} d)`
+        : `Dashboard: ${h.base.toFixed(2)} h`;
+      pnEl("pnHorasFeriadoHint").textContent = h.holidayDays.length
+        ? `Feriados en el corte: ${h.holidayDays.join(", ")}`
+        : "Sin feriados en el corte";
+    }
+
+    function pnLoadRowIntoForm(row) {
+      pnEl("pnHorasNormales").value = Number(row.horas_normales).toFixed(2);
+      pnEl("pnHorasFeriado").value = Number(row.horas_feriado).toFixed(2);
+      pnEl("pnTarifaHora").value = Number(row.tarifa_hora) ? Number(row.tarifa_hora).toFixed(2) : "";
+      pnEl("pnTarifaFeriado").value = Number(row.tarifa_feriado) ? Number(row.tarifa_feriado).toFixed(2) : "";
+      pnEl("pnTipoCambio").value = Number(row.tipo_cambio) ? Number(row.tipo_cambio).toFixed(4) : "";
+      pnEl("pnNotas").value = row.notas || "";
+      pnDirty = true;
+      pnRenderHints();
+      pnRenderResult();
+    }
+
+    function pnRenderSavedBadge() {
+      const period = pnCurrentPeriod();
+      const saved = pnRows.find(r => r.periodo === period.key);
+      const badge = pnEl("pnSavedBadge");
+      badge.className = `badge rounded-pill px-3 py-2 ${saved ? "bg-success-subtle text-success" : "bg-secondary-subtle text-muted"}`;
+      badge.textContent = saved ? `Guardado ${pnDate(saved.updated_at)}` : "Sin guardar en este periodo";
+    }
+
+    function pnRenderHistory() {
+      const body = pnEl("pnHistoryBody");
+      if (!pnRows.length) {
+        body.innerHTML = `<tr><td colspan="8" class="ps-4 text-muted">Todavía no guardas ninguna prenómina.</td></tr>`;
+        return;
+      }
+      body.innerHTML = pnRows.map(r => `
+        <tr>
+          <td class="ps-4 fw-semibold">${pnEsc(r.periodo_label)}</td>
+          <td class="text-end">${pnHrs(r.horas_normales)}</td>
+          <td class="text-end">${pnHrs(r.horas_feriado)}</td>
+          <td class="text-end fw-semibold">${pnMoney(r.total_usd, "USD")}</td>
+          <td class="text-end">${Number(r.tipo_cambio) ? Number(r.tipo_cambio).toFixed(4) : "—"}</td>
+          <td class="text-end fw-semibold">${Number(r.tipo_cambio) ? pnMoney(r.total_mxn, "MXN") : "—"}</td>
+          <td class="small text-muted">${pnDate(r.updated_at)}${r.notas ? `<div class="text-truncate" style="max-width: 220px;" title="${pnEsc(r.notas)}">📝 ${pnEsc(r.notas)}</div>` : ""}</td>
+          <td class="pe-4 text-end text-nowrap">
+            ${r.periodo === pnCurrentPeriod().key ? `<button class="btn btn-sm btn-outline-primary rounded-pill py-0 px-2" data-pn-load="${pnEsc(r.id)}">Cargar</button>` : ""}
+            <button class="btn btn-sm btn-outline-danger rounded-pill py-0 px-2" data-pn-del="${pnEsc(r.id)}">Borrar</button>
+          </td>
+        </tr>`).join("");
+    }
+
+    function pnRenderSupervisor() {
+      const sel = pnEl("pnSupPeriod");
+      const periods = [...new Map(pnRows.map(r => [r.periodo, r.periodo_label])).entries()]
+        .sort((a, b) => b[0].localeCompare(a[0]));
+      const current = pnCurrentPeriod();
+      if (!periods.some(p => p[0] === current.key)) periods.unshift([current.key, current.label]);
+      const chosen = sel.value && periods.some(p => p[0] === sel.value) ? sel.value : current.key;
+      sel.innerHTML = periods.map(([k, l]) => `<option value="${pnEsc(k)}"${k === chosen ? " selected" : ""}>${pnEsc(l)}</option>`).join("");
+
+      const rows = pnRows.filter(r => r.periodo === chosen).sort((a, b) => a.colaborador.localeCompare(b.colaborador));
+      pnEl("pnSupBody").innerHTML = rows.length ? rows.map(r => `
+        <tr>
+          <td class="ps-4 fw-semibold">${pnEsc(r.colaborador)}${r.notas ? `<div class="small text-muted text-truncate" style="max-width: 240px;" title="${pnEsc(r.notas)}">📝 ${pnEsc(r.notas)}</div>` : ""}</td>
+          <td class="text-end">${pnHrs(r.horas_normales)}</td>
+          <td class="text-end">${pnMoney(r.tarifa_hora, "")}</td>
+          <td class="text-end">${pnHrs(r.horas_feriado)}</td>
+          <td class="text-end">${pnMoney(r.tarifa_feriado, "")}</td>
+          <td class="text-end fw-semibold">${pnMoney(r.total_usd, "USD")}</td>
+          <td class="text-end">${Number(r.tipo_cambio) ? Number(r.tipo_cambio).toFixed(4) : "—"}</td>
+          <td class="text-end fw-semibold">${Number(r.tipo_cambio) ? pnMoney(r.total_mxn, "MXN") : "—"}</td>
+          <td class="pe-4 small text-muted">${pnDate(r.updated_at)}</td>
+        </tr>`).join("")
+        : `<tr><td colspan="9" class="ps-4 text-muted">Nadie ha guardado prenómina en este periodo.</td></tr>`;
+
+      const sum = k => round2(rows.reduce((s, r) => s + Number(r[k] || 0), 0));
+      pnEl("pnSupFoot").innerHTML = rows.length ? `
+        <tr>
+          <td class="ps-4">Total (${rows.length})</td>
+          <td class="text-end">${pnHrs(sum("horas_normales"))}</td>
+          <td></td>
+          <td class="text-end">${pnHrs(sum("horas_feriado"))}</td>
+          <td></td>
+          <td class="text-end">${pnMoney(sum("total_usd"), "USD")}</td>
+          <td></td>
+          <td class="text-end">${pnMoney(sum("total_mxn"), "MXN")}</td>
+          <td class="pe-4"></td>
+        </tr>` : "";
+
+      const savedNames = new Set(rows.map(r => r.colaborador.toLowerCase()));
+      const missing = teamData.map(p => p.name).filter(n => !savedNames.has(n.toLowerCase()));
+      pnEl("pnSupMissing").textContent = chosen === current.key && missing.length
+        ? `Pendientes de guardar en este periodo: ${missing.join(", ")}`
+        : "";
+    }
+
+    function pnRenderSession() {
+      const box = pnEl("pnSessionBox");
+      if (!pnSession) { box.innerHTML = ""; return; }
+      const rolLabel = pnAccess ? (pnAccess.rol === "supervisor" ? "Supervisor" : "QA") : "Sin acceso";
+      box.innerHTML = `
+        <span class="small text-muted">${pnEsc(pnSession.user.email)}</span>
+        <span class="badge bg-primary-subtle text-primary rounded-pill px-3 py-2">${rolLabel}</span>
+        <button type="button" class="btn btn-sm btn-outline-secondary" id="pnSignOutBtn">Salir</button>`;
+      pnEl("pnSignOutBtn").addEventListener("click", async () => {
+        await pnClient.auth.signOut();
+      });
+    }
+
+    function pnShowGate(html) {
+      pnEl("pnGate").classList.remove("d-none");
+      pnEl("pnGateBody").innerHTML = html;
+      pnEl("pnQaView").classList.add("d-none");
+      pnEl("pnSupView").classList.add("d-none");
+    }
+
+    async function pnLoadRows() {
+      const { data, error } = await pnClient
+        .from("prenominas")
+        .select("*")
+        .order("periodo", { ascending: false })
+        .order("colaborador", { ascending: true });
+      if (error) throw error;
+      pnRows = data || [];
+    }
+
+    async function pnRefresh() {
+      pnRenderSession();
+      if (!pnSession) {
+        pnAccess = null;
+        pnRows = [];
+        pnShowGate(`
+          <div class="mb-3 fs-1">🔒</div>
+          <h5 class="fw-bold">Inicia sesión para ver tu prenómina</h5>
+          <p class="text-muted mb-4">Solo el equipo de QA, Alfonso Bernal y Alonso Montes de Oca tienen acceso.<br>Usa tu cuenta de Google de Remotics.</p>
+          <button type="button" class="btn btn-primary btn-lg px-4 fw-semibold" id="pnSignInBtn">Entrar con Google</button>
+          <div class="small text-danger mt-3" id="pnSignInError"></div>`);
+        pnEl("pnSignInBtn").addEventListener("click", pnSignIn);
+        return;
+      }
+
+      pnShowGate(`<div class="text-muted">Verificando acceso…</div>`);
+      const email = String(pnSession.user.email || "").toLowerCase();
+      const { data: acc, error: accErr } = await pnClient
+        .from("prenomina_acceso")
+        .select("email, nombre_dashboard, rol, activo")
+        .eq("email", email)
+        .maybeSingle();
+
+      if (accErr || !acc || !acc.activo) {
+        pnAccess = null;
+        pnRenderSession();
+        pnShowGate(`
+          <div class="mb-3 fs-1">⛔</div>
+          <h5 class="fw-bold">Tu cuenta no tiene acceso a la prenómina</h5>
+          <p class="text-muted mb-3">${pnEsc(email)} no está en la lista de QA ni de supervisores.<br>Pide que te den de alta o entra con otra cuenta.</p>
+          ${accErr ? `<div class="small text-danger">${pnEsc(accErr.message)}</div>` : ""}`);
+        return;
+      }
+
+      pnAccess = acc;
+      pnRenderSession();
+      try {
+        await pnLoadRows();
+      } catch (err) {
+        pnShowGate(`<div class="text-danger">No se pudieron cargar las prenóminas: ${pnEsc(err.message)}</div>`);
+        return;
+      }
+
+      pnEl("pnGate").classList.add("d-none");
+      if (acc.rol === "supervisor") {
+        pnEl("pnSupView").classList.remove("d-none");
+        pnEl("pnQaView").classList.add("d-none");
+        pnRenderSupervisor();
+        return;
+      }
+
+      pnEl("pnSupView").classList.add("d-none");
+      pnEl("pnQaView").classList.remove("d-none");
+      pnEl("pnColaborador").value = acc.nombre_dashboard;
+      const saved = pnRows.find(r => r.periodo === pnCurrentPeriod().key);
+      if (saved) {
+        pnLoadRowIntoForm(saved);
+      } else {
+        // Sin guardar: horas del dashboard y, si hay, las tarifas de la última prenómina
+        const last = pnRows[0];
+        if (last) {
+          pnEl("pnTarifaHora").value = Number(last.tarifa_hora) ? Number(last.tarifa_hora).toFixed(2) : "";
+          pnEl("pnTarifaFeriado").value = Number(last.tarifa_feriado) ? Number(last.tarifa_feriado).toFixed(2) : "";
+          pnEl("pnTipoCambio").value = Number(last.tipo_cambio) ? Number(last.tipo_cambio).toFixed(4) : "";
+        }
+        pnFillHoursFromDashboard();
+      }
+      pnRenderSavedBadge();
+      pnRenderHistory();
+      pnRenderResult();
+    }
+
+    async function pnSignIn() {
+      localStorage.setItem(TAB_STORAGE_KEY, "prenomina");
+      const redirectTo = window.location.origin + window.location.pathname;
+      const { error } = await pnClient.auth.signInWithOAuth({ provider: "google", options: { redirectTo } });
+      if (error) pnEl("pnSignInError").textContent = `No se pudo iniciar sesión: ${error.message}`;
+    }
+
+    async function pnSave(e) {
+      e.preventDefault();
+      if (!pnAccess || pnAccess.rol !== "qa") return;
+      const c = pnCalc();
+      const fb = pnEl("pnFeedback");
+      if (c.hn + c.hf <= 0) { fb.innerHTML = `<span class="text-danger">Captura tus horas.</span>`; return; }
+      if (c.th <= 0) { fb.innerHTML = `<span class="text-danger">Captura tu pago por hora promedio.</span>`; return; }
+      if (c.hf > 0 && c.tf <= 0) { fb.innerHTML = `<span class="text-danger">Tienes horas en feriado: captura el pago por hora feriado.</span>`; return; }
+
+      const period = pnCurrentPeriod();
+      const btn = pnEl("pnSaveBtn");
+      btn.disabled = true;
+      fb.innerHTML = `<span class="text-muted">Guardando…</span>`;
+      const { error } = await pnClient.from("prenominas").upsert({
+        owner_email: pnAccess.email,
+        colaborador: pnAccess.nombre_dashboard,
+        periodo: period.key,
+        periodo_label: period.label,
+        horas_normales: c.hn,
+        horas_feriado: c.hf,
+        tarifa_hora: c.th,
+        tarifa_feriado: c.tf,
+        tipo_cambio: c.fx,
+        notas: pnEl("pnNotas").value.trim() || null
+      }, { onConflict: "owner_email,periodo" });
+      btn.disabled = false;
+
+      if (error) {
+        fb.innerHTML = `<span class="text-danger">No se pudo guardar: ${pnEsc(error.message)}</span>`;
+        return;
+      }
+      await pnLoadRows();
+      pnRenderSavedBadge();
+      pnRenderHistory();
+      fb.innerHTML = `<span class="text-success">Prenómina guardada. La verás aquí cuando vuelvas a entrar.</span>`;
+    }
+
+    async function pnDelete(id) {
+      const row = pnRows.find(r => r.id === id);
+      if (!row || !confirm(`¿Borrar la prenómina de ${row.periodo_label}? No se puede deshacer.`)) return;
+      const { error } = await pnClient.from("prenominas").delete().eq("id", id);
+      if (error) { alert(`No se pudo borrar: ${error.message}`); return; }
+      await pnLoadRows();
+      pnRenderSavedBadge();
+      pnRenderHistory();
+    }
+
+    async function pnFetchFx() {
+      const hint = pnEl("pnFxHint");
+      hint.textContent = "Consultando tipo de cambio…";
+      try {
+        const res = await fetch(FX_URL);
+        const data = await res.json();
+        const rate = data && data.rates && Number(data.rates.MXN);
+        if (!rate) throw new Error("sin dato MXN");
+        pnEl("pnTipoCambio").value = rate.toFixed(4);
+        const when = data.time_last_update_unix ? new Date(data.time_last_update_unix * 1000).toLocaleDateString("es-MX", { dateStyle: "medium" }) : "hoy";
+        hint.textContent = `Referencia de mercado (${when}). Si nómina usa otro, cámbialo.`;
+        pnRenderResult();
+      } catch (err) {
+        hint.textContent = `No se pudo consultar (${err.message}); captúralo a mano.`;
+      }
+    }
+
+    function pnInit() {
+      if (pnStarted) return;
+      pnStarted = true;
+      pnEl("pnPeriodText").textContent = `Periodo ${pnCurrentPeriod().label} • Horas × tarifa (USD) y conversión a MXN`;
+
+      ["pnHorasNormales", "pnHorasFeriado", "pnTarifaHora", "pnTarifaFeriado", "pnTipoCambio"].forEach(id => {
+        pnEl(id).addEventListener("input", () => {
+          if (id === "pnHorasNormales" || id === "pnHorasFeriado") pnDirty = true;
+          pnRenderResult();
+        });
+      });
+      pnEl("pnForm").addEventListener("submit", pnSave);
+      pnEl("pnResetBtn").addEventListener("click", pnFillHoursFromDashboard);
+      pnEl("pnFxBtn").addEventListener("click", pnFetchFx);
+      pnEl("pnSupPeriod").addEventListener("change", pnRenderSupervisor);
+      pnEl("pnHistoryBody").addEventListener("click", ev => {
+        const load = ev.target.closest("[data-pn-load]");
+        const del = ev.target.closest("[data-pn-del]");
+        if (load) {
+          const row = pnRows.find(r => r.id === load.dataset.pnLoad);
+          if (row) pnLoadRowIntoForm(row);
+        }
+        if (del) pnDelete(del.dataset.pnDel);
+      });
+      pnRenderResult();
+
+      if (!window.supabase || !window.supabase.createClient) {
+        pnShowGate(`<div class="text-danger">No cargó la librería de Supabase. Recarga la página.</div>`);
+        return;
+      }
+      pnClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, storageKey: "dashboard_qa_prenomina_auth" }
+      });
+      pnClient.auth.onAuthStateChange((event, session) => {
+        const changedUser = (session && session.user.id) !== (pnSession && pnSession.user.id);
+        pnSession = session;
+        // Limpia ?code= de la URL después del login
+        const url = new URL(window.location.href);
+        if (url.searchParams.has("code")) {
+          url.searchParams.delete("code");
+          window.history.replaceState({}, "", url.toString());
+        }
+        if (event === "INITIAL_SESSION" || changedUser || event === "SIGNED_OUT") {
+          setTimeout(() => pnRefresh(), 0);
+        }
+      });
+    }
+
+    // Cuando llegan horas nuevas de la hoja, actualiza la precarga (si no se editó a mano)
+    window.onTeamDataUpdated = () => {
+      if (!pnAccess || pnAccess.rol !== "qa") {
+        if (pnAccess && pnAccess.rol === "supervisor") pnRenderSupervisor();
+        return;
+      }
+      pnRenderHints();
+      if (!pnDirty) pnFillHoursFromDashboard();
+    };
+
+    // Abre la pestaña que estaba abierta (o la de prenómina al volver del login)
+    const pnReturningFromLogin = new URL(window.location.href).searchParams.has("code");
+    showTab(pnReturningFromLogin ? "prenomina" : (localStorage.getItem(TAB_STORAGE_KEY) === "prenomina" ? "prenomina" : "horas"));
   </script>
 </body>
 </html>
