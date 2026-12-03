@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Dashboard Visual de Cumplimiento (Nov 16 – Nov 30) - Remotics</title>
+  <title>Dashboard Visual de Cumplimiento (DIC 01 – DIC 15) - Remotics</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
  <style>
@@ -285,11 +285,11 @@
       <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
         <div>
           <span class="badge bg-white text-primary fw-semibold mb-2 px-3 py-1 rounded-pill">
-            Remotics • Nov 16 – Nov 30
+            Remotics • DIC 01 – DIC 15
           </span>
           <h2 class="fw-bold mb-1">Monitoreo De Horas y Cumplimiento QA</h2>
           <p id="subtitleText" class="mb-0 text-white-50">
-            Corte: Nov 16 – Nov 30 • Sumando Vacaciones al Worked (8h/día) • Meta: 104.00 hrs
+            Corte: DIC 01 – DIC 15 • Sumando Vacaciones al Worked (8h/día) • Meta: 104.00 hrs
           </p>
         </div>
        <div class="d-flex flex-wrap align-items-center gap-2" style="min-width: 280px;">
@@ -361,7 +361,7 @@
     <div class="card visual-card mb-4">
       <div class="card-header bg-transparent border-0 pt-4 px-4 pb-2 d-flex flex-wrap justify-content-between align-items-center gap-2">
         <div>
-          <h5 class="fw-bold mb-0">Detalle de Cumplimiento (Nov 16 – Nov 30)</h5>
+          <h5 class="fw-bold mb-0">Detalle de Cumplimiento (DIC 01 – DIC 15)</h5>
           <small class="text-muted">Haz clic en el nombre de un colaborador para enviar un DM de apelación al supervisor</small>
         </div>
       </div>
@@ -890,7 +890,7 @@
       const options = [
         ...entries.map(e => `<option value="${e.label} (${e.val === "" ? "Vacío" : e.val})">${e.label} — actual: ${e.val === "" ? "Vacío" : e.val}</option>`),
         `<option value="Corte 25 de nov.">Corte 25 de nov. (corte vencido)</option>`,
-        `<option value="Total del corte Nov 16 – Nov 30">Total del corte Nov 16 – Nov 30</option>`
+        `<option value="Total del corte DIC 01 – DIC 15">Total del corte DIC 01 – DIC 15</option>`
       ];
       appealTarget.innerHTML = options.join("");
       appealHoursReported.value = "";
@@ -907,7 +907,7 @@
 
       const payload = {
         reviewer: selectedReviewerRow.name,
-        period: "Nov 16 – Nov 30",
+        period: "DIC 01 – DIC 15",
         target: appealTarget.value,
         suggestedHours: appealHoursReported.value ? Number(appealHoursReported.value) : null,
         currentAdjustedWorked: selectedReviewerRow.adjustedWorked,
@@ -1322,7 +1322,7 @@ function buildDynamicCutoffRows() {
     function render() {
       const q = searchInput.value.trim().toLowerCase();
 
-      subtitleText.textContent = `Corte: Nov 16 – Nov 30 • Sumando Vacaciones al Worked (8h/día) • Meta: 104.00 hrs`;
+      subtitleText.textContent = `Corte: DIC 01 – DIC 15 • Sumando Vacaciones al Worked (8h/día) • Meta: 104.00 hrs`;
 
       const rows = teamData
         .map(person => {
