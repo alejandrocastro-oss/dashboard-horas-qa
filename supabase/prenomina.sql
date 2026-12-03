@@ -10,6 +10,7 @@
 --     confirma), para que nadie pueda registrarse con el correo de otro.
 --   * Los totales los calcula la base de datos (columnas generadas).
 --
+-- Aplicado en prod 2026-12-02 (migraciones prenomina_qa y prenomina_qa_permisos).
 -- Se puede volver a correr: usa IF NOT EXISTS / OR REPLACE / DROP POLICY IF EXISTS.
 -- =====================================================================
 
@@ -135,8 +136,9 @@ create policy prenominas_delete on public.prenominas
   for delete to authenticated
   using (public.prenomina_rol() = 'qa' and owner_email = public.prenomina_email());
 
-revoke all on public.prenomina_acceso from anon;
-revoke all on public.prenominas       from anon;
+revoke all on function public.prenominas_set_owner() from public, anon, authenticated;
+revoke all on public.prenomina_acceso from anon, authenticated;
+revoke all on public.prenominas       from anon, authenticated;
 grant select on public.prenomina_acceso to authenticated;
 grant select, insert, update, delete on public.prenominas to authenticated;
 
