@@ -708,59 +708,59 @@
     const VACATION_HOURS_PER_DAY = 8;
     const APPEAL_WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwpThAd-4_s8uNaTEyaPnzsT2u9MWgDRO6bQITCRjQKblcFRRdsweiHNRytTnEPmxo5/exec";
 
-    const q2Days = [
-      "nov 16", "nov 17", "nov 18", "nov 19", "nov 20",
-      "nov 21", "nov 22", "nov 23", "nov 24", "nov 25",
-      "nov 26", "nov 27", "nov 28", "nov 29", "nov 30"
+   const q2Days = [
+      "dic 1", "dic 2", "dic 3", "dic 4", "dic 5",
+      "dic 6", "dic 7", "dic 8", "dic 9", "dic 10",
+      "dic 11", "dic 12", "dic 13", "dic 14", "dic 15"
     ];
 
     const teamData = [
       {
         name: "Christopher Vazquez",
-        days: ["Vacaciones", 8.15, 13.00, 6.47, 8.50, "Off", 8.30, 8.80, 9.02, 7.70, "Thanks", "", "Off", "", ""],
-        worked: 69.94,
+        days: [10.00, 10.52, "", "Off", "Off", "", "", "", "", "", "", "", "", "", ""],
+        worked: 20.52,
         expected: 104.00
       },
       {
         name: "Alisson Apaiz",
-        days: [8.42, "ML", 14.07, 8.10, 7.45, "Off", "Vacaciones", 8.03, 14.80, 8.05, "Thanks", "", "Off", "", ""],
-        worked: 68.92,
+        days: [10.12, 10.03, "", "Off", "Off", "", "", "", "", "", "", "", "", "", ""],
+        worked: 20.15,
         expected: 104.00
       },
       {
         name: "Alejandro Castro",
-        days: ["Festivo", 8.03, 8.03, 7.98, "Vacaciones", "Vacaciones", "Off", 7.68, 10.02, "PSG", "Thanks", "", "", "Off", ""],
-        worked: 41.74,
+        days: [10.00, 9.87, "", "", "", "Off", "Off", "", "", "", "", "", "", "", ""],
+        worked: 19.87,
         expected: 104.00
       },
       {
         name: "Ramon Garcia",
-        days: [7.03, 8.02, 8.07, 7.95, 7.97, 9.22, "Off", 6.97, 11.15, 12.03, 2.10, "", "Off", "", ""],
-        worked: 80.51,
+        days: [9.17, 10.03, 2.13, "", "", "Off", "Off", "", "", "", "", "", "", "", ""],
+        worked: 21.33,
         expected: 104.00
       },
       {
         name: "Xavier Gonzalez",
-        days: [8.26, "ML", 1.65, 6.20, "Vacaciones", "Vacaciones", "Off", 1.80, 8.23, 8.70, 5.97, "", "", "Off", ""],
-        worked: 40.81,
+        days: [10.04, 10.00, "", "", "", "Off", "Off", "", "", "", "", "", "", "", ""],
+        worked: 20.04,
         expected: 104.00
       },
       {
         name: "Jorge Garcia",
-        days: [6.82, 8.27, 8.97, 10.04, "Vacaciones", "Off", 7.60, 9.62, 2.02, "ML", "Thanks", "ML", "Off", "", ""],
-        worked: 53.34,
+        days: [8.48, 9.78, 2.03, "Off", "Off", "", "", "", "", "", "", "", "", "", ""],
+        worked: 20.29,
         expected: 104.00
       },
       {
         name: "Miguel Vazquez",
-        days: [8.05, 8.15, 9.12, 8.23, 10.02, "Off", 6.90, 9.50, 8.85, 7.72, 3.53, "", "Off", "", ""],
-        worked: 80.07,
+        days: [8.68, 9.95, 1.98, "Off", "Off", "", "", "", "", "", "", "", "", "", ""],
+        worked: 20.61,
         expected: 104.00
       },
       {
         name: "Uriel Alvarez",
-        days: [6.87, 7.95, 8.03, 8.05, 7.95, 1.15, "Off", "Vacaciones", "Vacaciones", "Vacaciones", "Vacaciones", "Vacaciones", "Vacaciones", "Off", ""],
-        worked: 40.00,
+        days: [8.95, 10.10, 2.07, "", "", "Off", "Off", "", "", "", "", "", "", "", ""],
+        worked: 21.12,
         expected: 104.00
       }
     ];
@@ -1071,12 +1071,13 @@ function buildDynamicCutoffRows() {
           const dayLabel = q2Days[idx];
           const dayNum = parseDayNumberFromLabel(dayLabel);
 
-          // Solo días del 16 al 30 y hasta el día vencido (ayer)
-          if (dayNum === null || dayNum < 16 || dayNum > 30 || dayNum > cutoffDayNum) {
+         // Solo días del 1 al 15 y hasta el día vencido (ayer)
+          if (dayNum === null || dayNum < 1 || dayNum > 15 || dayNum > cutoffDayNum) {
             return;
           }
 
-          if (rawVal === "" || rawVal === null || rawVal === undefined) {
+
+            if (rawVal === "" || rawVal === null || rawVal === undefined) {
             return;
           }
 
