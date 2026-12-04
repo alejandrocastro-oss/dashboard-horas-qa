@@ -1109,51 +1109,9 @@ function buildDynamicCutoffRows() {
     };
   });
 }
-         // ML, Thanks, PSG (y Festivo): días esperados donde el reviewer no se presentó
-          if (
-            tag === "ml" ||
-            tag === "thanks" ||
-            tag === "psg" ||
-            tag === "festivo" ||
-            /\bml\b/.test(tag) ||
-            tag.includes("thanks") ||
-            tag.includes("psg") ||
-            tag.includes("festivo")
-          ) {
-            daysCount += 1;
-            expectedHours = round2(expectedHours + 8);
-            const embeddedHours = parseFloat(cleanText.replace(",", "."));
-            if (!isNaN(embeddedHours) && embeddedHours > 0) {
-              baseHours = round2(baseHours + embeddedHours);
-            }
-            return;
-          }
+       
 
-          // Número en formato texto
-          const numVal = Number(cleanText.replace(",", "."));
-          if (!isNaN(numVal) && cleanText !== "") {
-            if (numVal > 0) {
-              daysCount += 1;
-              baseHours = round2(baseHours + numVal);
-              expectedHours = round2(expectedHours + 8);
-            }
-          }
-        });
-
-        const worked = round2(baseHours + vacationHours);
-        const expected = round2(expectedHours);
-        const dif = round2(worked - expected);
-
-        return {
-          name: person.name,
-          days: daysCount,
-          shift: 8,
-          expected,
-          worked,
-          dif
-        };
-      });
-    }
+        
 
     function renderCutoffTable(q) {
       const cardEl = cutoffTableBody.closest(".card");
