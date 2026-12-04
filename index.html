@@ -1109,15 +1109,7 @@ function buildDynamicCutoffRows() {
     };
   });
 }
-          // Vacaciones: cuenta como día, suma +8h a Worked y +8h a Expected
-          if (tag === "vacaciones" || tag.includes("vacaciones")) {
-            daysCount += 1;
-            vacationHours = round2(vacationHours + 8);
-            expectedHours = round2(expectedHours + 8);
-            return;
-          }
-
-          // ML, Thanks, PSG (y Festivo): días esperados donde el reviewer no se presentó
+         // ML, Thanks, PSG (y Festivo): días esperados donde el reviewer no se presentó
           if (
             tag === "ml" ||
             tag === "thanks" ||
