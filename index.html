@@ -1058,46 +1058,57 @@ let currentCutoffLabel = getYesterdayCutoffLabel();
     }
 
 function buildDynamicCutoffRows() {
-      const yesterday = getYesterdayDate();
-      const cutoffDayNum = yesterday.getDate();
+  const yesterday = getYesterdayDate();
+  const cutoffDayNum = yesterday.getDate();
 
-      return teamData.map(person => {
-        let daysCount = 0;
-        let baseHours = 0;
-        let vacationHours = 0;
-        let expectedHours = 0;
+  return teamData.map(person => {
+    let workedAtCutoff = 0;
 
-        person.days.forEach((rawVal, idx) => {
-          const dayLabel = q2Days[idx];
-          const dayNum = parseDayNumberFromLabel(dayLabel);
+    person.days.forEach((rawVal, idx) => {
+      const dayLabel = q2Days[idx];
+      const dayNum = parseDayNumberFromLabel(dayLabel);
 
-         // Solo días del 1 al 15 y hasta el día vencido (ayer)
-          if (dayNum === null || dayNum < 1 || dayNum > 15 || dayNum > cutoffDayNum) {
-            return;
-          }
+      // Solo días del 1 al 15 y hasta el día vencido (ayer)
+      if (dayNum === null || dayNum < 1 || dayNum > 15 || dayNum > cutoffDayNum) {
+        return;
+      }
 
+      if (typeof rawVal === "number" && !isNaN(rawVal) && rawVal > 0) {
+        workedAtCutoff = round2(workedAtCutoff + rawVal);
+        return;
+      }
 
-            if (rawVal === "" || rawVal === null || rawVal === undefined) {
-            return;
-          }
+      if (rawVal !== "" && rawVal !== null && rawVal !== undefined) {
+        const cleanText = String(rawVal).trim();
+        const tag = cleanText.toLowerCase();
+        if (tag.includes("vacaciones")) {
+          workedAtCutoff = round2(workedAtCutoff + 8);
+          return;
+        }
+        const num = Number(cleanText.replace(",", "."));
+        if (!isNaN(num) && cleanText !== "" && num > 0) {
+          workedAtCutoff = round2(workedAtCutoff + num);
+        }
+      }
+    });
 
-          if (typeof rawVal === "number" && !isNaN(rawVal)) {
-            if (rawVal > 0) {
-              daysCount += 1;
-              baseHours = round2(baseHours + rawVal);
-              expectedHours = round2(expectedHours + 8);
-            }
-            return;
-          }
+    const daysCount = typeof person.cutoffDays === "number" ? person.cutoffDays : 0;
+    const expectedHours = typeof person.cutoffExpected === "number" ? person.cutoffExpected : 0;
+    const workedHours = round2(workedAtCutoff);
+    const dif = typeof person.cutoffDiff === "number" && !isNaN(person.cutoffDiff)
+      ? round2(person.cutoffDiff)
+      : round2(workedHours - expectedHours);
 
-          const cleanText = String(rawVal).trim();
-          const tag = cleanText.toLowerCase();
-
-          // Descanso programado: no suma día ni horas esperadas
-          if (tag === "off" || tag.includes("off")) {
-            return;
-          }
-
+    return {
+      name: person.name,
+      days: daysCount,
+      shift: daysCount > 0 ? round2(expectedHours / daysCount) : 0,
+      expected: round2(expectedHours),
+      worked: workedHours,
+      dif
+    };
+  });
+}
           // Vacaciones: cuenta como día, suma +8h a Worked y +8h a Expected
           if (tag === "vacaciones" || tag.includes("vacaciones")) {
             daysCount += 1;
